@@ -7,9 +7,11 @@ Nombre del archivo: `specs/<módulo>/<accion-en-kebab-case>.md`, donde `<módulo
 
 | Spec | Historia | Estado |
 |---|---|---|
-| [users/assign-staff-roles.md](users/assign-staff-roles.md) | HU-01 | Lista |
-| [users/authorize-staff-action.md](users/authorize-staff-action.md) | HU-01 | Lista |
-| [events/list-events-with-availability.md](events/list-events-with-availability.md) | HU-02 | Lista |
+| [users/assign-staff-roles.md](users/assign-staff-roles.md) | HU-01 | Implementada |
+| [users/authorize-staff-action.md](users/authorize-staff-action.md) | HU-01 | Implementada |
+| [events/list-events-with-availability.md](events/list-events-with-availability.md) | HU-02 | Implementada |
+| [reservations/create-reservation.md](reservations/create-reservation.md) | HU-03 | Implementada |
+| [reservations/list-reservations.md](reservations/list-reservations.md) | HU-04 | Implementada |
 
 Estados: `Borrador` → `Lista` → `Implementada`.
 
