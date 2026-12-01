@@ -8,7 +8,10 @@ function describeAvailability(event) {
     return { label: 'Sin cupo', badgeClass: 'badge--danger' }
   }
   return {
-    label: `${event.availableSeats} de ${event.capacity} cupos disponibles`,
+    label:
+      event.availableSeats === 1
+        ? `1 cupo disponible de ${event.capacity}`
+        : `${event.availableSeats} cupos disponibles de ${event.capacity}`,
     badgeClass: 'badge--success',
   }
 }

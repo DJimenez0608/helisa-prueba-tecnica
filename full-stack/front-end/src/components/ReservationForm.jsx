@@ -4,9 +4,10 @@ import { describeError } from '../api/api-error.js'
 const EMPTY_RESERVATION = { eventId: '', attendeeName: '', attendeeEmail: '' }
 
 function describeEventOption(event) {
-  return event.availableSeats === 0
-    ? `${event.name} (sin cupo)`
-    : `${event.name} (${event.availableSeats} cupos)`
+  if (event.availableSeats === 0) {
+    return `${event.name} (sin cupo)`
+  }
+  return `${event.name} (${event.availableSeats} ${event.availableSeats === 1 ? 'cupo' : 'cupos'})`
 }
 
 function describeSuccess({ reservation, wasAlreadyRegistered }) {
@@ -16,8 +17,10 @@ function describeSuccess({ reservation, wasAlreadyRegistered }) {
 }
 
 /**
- * Formulario para crear una reserva. Solo ofrece eventos que no han empezado;
- * los que no tienen cupo aparecen deshabilitados.
+ * Formulario para crear una reserva. Solo ofrece eventos que no han empezado.
+ * Los que no tienen cupo siguen seleccionables: el cupo puede cambiar entre la
+ * carga y el envío, y una solicitud repetida debe llegar al back-end para que
+ * responda con la reserva existente.
  *
  * @param {{
  *   events: Array<{ id: string, name: string, availableSeats: number, hasStarted: boolean }>,
@@ -59,7 +62,7 @@ export function ReservationForm({ events, onSubmit }) {
             Selecciona un evento
           </option>
           {upcomingEvents.map((event) => (
-            <option key={event.id} value={event.id} disabled={event.availableSeats === 0}>
+            <option key={event.id} value={event.id}>
               {describeEventOption(event)}
             </option>
           ))}
