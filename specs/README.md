@@ -12,6 +12,7 @@ Nombre del archivo: `specs/<módulo>/<accion-en-kebab-case>.md`, donde `<módulo
 | [events/list-events-with-availability.md](events/list-events-with-availability.md) | HU-02 | Implementada |
 | [reservations/create-reservation.md](reservations/create-reservation.md) | HU-03 | Implementada |
 | [reservations/list-reservations.md](reservations/list-reservations.md) | HU-04 | Implementada |
+| [reservations/record-reservation-history.md](reservations/record-reservation-history.md) | HU-07 | Lista |
 
 Estados: `Borrador` → `Lista` → `Implementada`.
 
