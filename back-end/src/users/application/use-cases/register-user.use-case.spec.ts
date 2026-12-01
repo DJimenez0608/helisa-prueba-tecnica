@@ -1,4 +1,5 @@
 import { User } from '../../domain/entities/user.entity.js';
+import { StaffRole } from '../../domain/enums/staff-role.enum.js';
 import { InvalidEmailError } from '../../domain/errors/invalid-email.error.js';
 import type { PasswordHashingService } from '../../domain/ports/password-hashing.service.js';
 import type { UserRepository } from '../../domain/ports/user.repository.js';
@@ -6,11 +7,12 @@ import { Email } from '../../domain/value-objects/email.js';
 import { RegisterUserUseCase } from './register-user.use-case.js';
 
 describe('RegisterUserUseCase', () => {
-  it('stores the normalized email and the password hash, never the plain password', async () => {
+  it('stores the normalized email and the password hash as a VIEWER, never the plain password', async () => {
     const createdUser = new User({
       id: 'user-1',
       email: Email.create('nuevo@helisa.com'),
       fullName: 'Nuevo Usuario',
+      role: StaffRole.VIEWER,
       createdAt: new Date(),
     });
     const userRepository = { create: vi.fn().mockResolvedValue(createdUser) };
@@ -33,6 +35,7 @@ describe('RegisterUserUseCase', () => {
       email: Email.create('nuevo@helisa.com'),
       fullName: 'Nuevo Usuario',
       passwordHash: 'hashed-password',
+      role: StaffRole.VIEWER,
     });
     expect(user).toBe(createdUser);
   });

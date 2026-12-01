@@ -1,20 +1,20 @@
 import { formatDateTime } from './format-date.js'
 
 const STATUS_LABELS = {
-  ACTIVE: 'Activa',
+  ACTIVE: 'Vigente',
   CANCELLED: 'Cancelada',
 }
 
 /**
- * Tabla de reservas con las acciones de cancelar y eliminar.
+ * Tabla de reservas (respuesta de `GET /reservations`). La reserva solo trae
+ * `eventId`; el nombre del evento sale de `eventNamesById`.
  *
  * @param {{
- *   reservations: Array<{ id: string, eventName: string, attendeeName: string, attendeeEmail: string, status: 'ACTIVE' | 'CANCELLED', createdAt: string }>,
- *   onCancel: (reservationId: string) => void,
- *   onDelete: (reservationId: string) => void,
+ *   reservations: Array<{ id: string, eventId: string, attendeeName: string, attendeeEmail: string, status: 'ACTIVE' | 'CANCELLED', createdAt: string, cancelledAt: string | null }>,
+ *   eventNamesById: Map<string, string>,
  * }} props
  */
-export function ReservationsTable({ reservations, onCancel, onDelete }) {
+export function ReservationsTable({ reservations, eventNamesById }) {
   if (reservations.length === 0) {
     return <p className="empty-state">Todavía no hay reservas.</p>
   }
@@ -29,7 +29,7 @@ export function ReservationsTable({ reservations, onCancel, onDelete }) {
             <th>Correo</th>
             <th>Estado</th>
             <th>Creada</th>
-            <th>Acciones</th>
+            <th>Cancelada</th>
           </tr>
         </thead>
         <tbody>
@@ -37,7 +37,7 @@ export function ReservationsTable({ reservations, onCancel, onDelete }) {
             const isActive = reservation.status === 'ACTIVE'
             return (
               <tr key={reservation.id}>
-                <td>{reservation.eventName}</td>
+                <td>{eventNamesById.get(reservation.eventId) ?? 'Evento desconocido'}</td>
                 <td>{reservation.attendeeName}</td>
                 <td>{reservation.attendeeEmail}</td>
                 <td>
@@ -46,23 +46,7 @@ export function ReservationsTable({ reservations, onCancel, onDelete }) {
                   </span>
                 </td>
                 <td>{formatDateTime(reservation.createdAt)}</td>
-                <td className="table__actions">
-                  <button
-                    type="button"
-                    className="button button--secondary"
-                    onClick={() => onCancel(reservation.id)}
-                    disabled={!isActive}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className="button button--danger"
-                    onClick={() => onDelete(reservation.id)}
-                  >
-                    Eliminar
-                  </button>
-                </td>
+                <td>{reservation.cancelledAt ? formatDateTime(reservation.cancelledAt) : '—'}</td>
               </tr>
             )
           })}

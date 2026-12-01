@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { User } from '../../domain/entities/user.entity.js';
+import { StaffRole } from '../../domain/enums/staff-role.enum.js';
 import { PasswordHashingService } from '../../domain/ports/password-hashing.service.js';
 import { UserRepository } from '../../domain/ports/user.repository.js';
 import { Email } from '../../domain/value-objects/email.js';
@@ -27,6 +28,8 @@ export class RegisterUserUseCase {
       email,
       fullName: command.fullName.trim(),
       passwordHash,
+      // Mínimo privilegio: el registro es público, el rol nunca lo elige quien se registra.
+      role: StaffRole.VIEWER,
     });
   }
 }

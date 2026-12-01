@@ -1,4 +1,5 @@
 import { User } from '../../domain/entities/user.entity.js';
+import { StaffRole } from '../../domain/enums/staff-role.enum.js';
 import { InvalidCredentialsError } from '../../domain/errors/invalid-credentials.error.js';
 import type { AccessTokenIssuer } from '../../domain/ports/access-token-issuer.js';
 import type { PasswordHashingService } from '../../domain/ports/password-hashing.service.js';
@@ -11,6 +12,7 @@ describe('SignInUseCase', () => {
     id: 'user-1',
     email: Email.create('admin@helisa.com'),
     fullName: 'Administrador',
+    role: StaffRole.ADMIN,
     createdAt: new Date(),
   });
 
