@@ -4,25 +4,6 @@
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 const daysFromNow = (days) => new Date(Date.now() + days * DAY_IN_MS).toISOString()
 
-export const sampleEvents = [
-  {
-    id: 'sample-event-1',
-    name: 'Conferencia de Arquitectura de Software',
-    location: 'Auditorio principal',
-    startsAt: daysFromNow(30),
-    capacity: 100,
-    availableSpots: 98,
-  },
-  {
-    id: 'sample-event-2',
-    name: 'Meetup de Front-end',
-    location: 'Terraza del piso 5',
-    startsAt: daysFromNow(5),
-    capacity: 3,
-    availableSpots: 0,
-  },
-]
-
 export const sampleReservations = [
   {
     id: 'sample-reservation-1',

@@ -1,9 +1,22 @@
 import { formatDateTime } from './format-date.js'
 
+function describeAvailability(event) {
+  if (event.hasStarted) {
+    return { label: 'Ya ocurrió', badgeClass: 'badge--muted' }
+  }
+  if (event.availableSeats === 0) {
+    return { label: 'Sin cupo', badgeClass: 'badge--danger' }
+  }
+  return {
+    label: `${event.availableSeats} de ${event.capacity} cupos disponibles`,
+    badgeClass: 'badge--success',
+  }
+}
+
 /**
- * Lista de eventos con su cupo disponible.
+ * Lista de eventos con su cupo disponible (respuesta de `GET /events`).
  *
- * @param {{ events: Array<{ id: string, name: string, location: string, startsAt: string, capacity: number, availableSpots: number }> }} props
+ * @param {{ events: Array<{ id: string, name: string, location: string, startsAt: string, capacity: number, reservedSeats: number, availableSeats: number, hasStarted: boolean }> }} props
  */
 export function EventList({ events }) {
   if (events.length === 0) {
@@ -13,17 +26,16 @@ export function EventList({ events }) {
   return (
     <ul className="event-list">
       {events.map((event) => {
-        const isFull = event.availableSpots === 0
+        const availability = describeAvailability(event)
         return (
           <li key={event.id} className="event-card">
             <h3>{event.name}</h3>
             <p className="event-card__meta">{formatDateTime(event.startsAt)}</p>
             <p className="event-card__meta">{event.location}</p>
-            <p className={isFull ? 'badge badge--danger' : 'badge badge--success'}>
-              {isFull
-                ? 'Sin cupo'
-                : `${event.availableSpots} de ${event.capacity} cupos disponibles`}
+            <p className="event-card__meta">
+              {event.reservedSeats} {event.reservedSeats === 1 ? 'reserva vigente' : 'reservas vigentes'}
             </p>
+            <p className={`badge ${availability.badgeClass}`}>{availability.label}</p>
           </li>
         )
       })}

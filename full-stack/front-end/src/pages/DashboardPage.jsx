@@ -1,16 +1,17 @@
+import { fetchEventsWithAvailability } from '../api/events-api.js'
 import { useAuth } from '../auth/auth-context.js'
 import { hasPermission, Permission, ROLE_LABELS } from '../auth/permissions.js'
 import { EventList } from '../components/EventList.jsx'
+import { LoadErrorNotice } from '../components/LoadErrorNotice.jsx'
 import { ReservationForm } from '../components/ReservationForm.jsx'
 import { ReservationsTable } from '../components/ReservationsTable.jsx'
-import { sampleEvents, sampleReservations } from '../mocks/sample-data.js'
+import { useApiResource } from '../hooks/use-api-resource.js'
+import { sampleReservations } from '../mocks/sample-data.js'
 
-/**
- * Pantalla principal. Los componentes todavía muestran datos de ejemplo y sus
- * acciones no hacen nada: falta conectarlos a la API.
- */
+/** Pantalla principal: eventos con su disponibilidad, nueva reserva y reservas. */
 export function DashboardPage() {
   const { user, signOut } = useAuth()
+  const events = useApiResource(fetchEventsWithAvailability)
 
   const createReservation = (reservation) => {
     console.info('Pendiente: crear la reserva en la API', reservation)
@@ -42,13 +43,18 @@ export function DashboardPage() {
       <main className="dashboard">
         <section className="card">
           <h2>Eventos</h2>
-          <EventList events={sampleEvents} />
+          {events.error && <LoadErrorNotice error={events.error} onRetry={events.reload} />}
+          {events.isLoading ? (
+            <p className="empty-state">Cargando eventos…</p>
+          ) : (
+            events.data && <EventList events={events.data} />
+          )}
         </section>
 
         <section className="card">
           <h2>Nueva reserva</h2>
           {hasPermission(user, Permission.CREATE_RESERVATION) ? (
-            <ReservationForm events={sampleEvents} onSubmit={createReservation} />
+            <ReservationForm events={events.data ?? []} onSubmit={createReservation} />
           ) : (
             <p className="notice notice--info">
               Tu rol solo permite consultar eventos y reservas.
