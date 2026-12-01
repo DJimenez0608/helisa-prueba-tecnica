@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "description": "Grafo de trazabilidad: historia de usuario -> spec -> código -> tests, y spec -> ADR. Las rutas son relativas a la raíz del repositorio. Cada spec es un nodo; sus aristas son code, tests, adrs y dependsOn. 'acceptance' mapea cada criterio de aceptación de la spec a la capa de test que lo verifica (unit | e2e), según la propia spec.",
+  "edgeTypes": {
+    "story -> spec": "la historia se especifica en la spec (stories[].specs)",
+    "spec -> code": "archivos de producción que implementan la spec (specs[].code)",
+    "spec -> test": "archivos de test que verifican la spec (specs[].tests.unit / tests.e2e)",
+    "spec -> adr": "decisiones de arquitectura que la condicionan (specs[].adrs)",
+    "spec -> spec": "dependencias (specs[].dependsOn)"
+  },
+  "status": {
+    "implemented": "código y tests existen",
+    "ready": "spec lista, código pendiente: 'code' y 'tests' listan los archivos a crear (no se validan)"
+  },
+  "stories": [
+    { "id": "HU-01", "title": "Roles del personal", "specs": ["users/assign-staff-roles", "users/authorize-staff-action"] },
+    { "id": "HU-02", "title": "Consultar disponibilidad de los eventos", "specs": ["events/list-events-with-availability"] },
+    { "id": "HU-03", "title": "Registrar una reserva", "specs": ["reservations/create-reservation"] },
+    { "id": "HU-04", "title": "Consultar las reservas", "specs": ["reservations/list-reservations"] },
+    { "id": "HU-05", "title": "Cancelar una reserva", "specs": ["reservations/cancel-reservation"] },
+    { "id": "HU-06", "title": "Eliminar una reserva", "specs": ["reservations/delete-reservation"] },
+    { "id": "HU-07", "title": "Historial de acciones", "specs": ["reservations/record-reservation-history"] }
+  ],
+  "specs": {
+    "users/assign-staff-roles": {
+      "file": "specs/users/assign-staff-roles.md",
+      "story": "HU-01",
+      "status": "implemented",
+      "endpoint": ["POST /auth/register", "GET /auth/me"],
+      "dependsOn": [],
+      "adrs": ["0003"],
+      "code": [
+        "back-end/src/shared/infrastructure/database/migrations/1764500000000-AddRoleToUsers.ts",
+        "back-end/src/users/domain/enums/staff-role.enum.ts",
+        "back-end/src/users/domain/entities/user.entity.ts",
+        "back-end/src/users/application/use-cases/register-user.use-case.ts",
+        "back-end/src/users/infrastructure/persistence/user.data-entity.ts",
+        "back-end/src/users/infrastructure/persistence/user.mapper.ts",
+        "back-end/src/users/infrastructure/dtos/user-response.dto.ts"
+      ],
+      "tests": {
+        "unit": [
+          "back-end/src/users/application/use-cases/register-user.use-case.spec.ts",
+          "back-end/src/users/infrastructure/persistence/user.mapper.spec.ts"
+        ],
+        "e2e": ["back-end/test/roles.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "e2e", "CA-2": "e2e", "CA-3": "e2e", "CA-4": "e2e", "CA-5": "e2e",
+        "CA-6": "unit", "CA-7": "unit"
+      }
+    },
+    "users/authorize-staff-action": {
+      "file": "specs/users/authorize-staff-action.md",
+      "story": "HU-01",
+      "status": "implemented",
+      "endpoint": [],
+      "dependsOn": ["users/assign-staff-roles"],
+      "adrs": ["0003", "0004"],
+      "code": [
+        "back-end/src/users/domain/enums/staff-permission.enum.ts",
+        "back-end/src/users/domain/policies/staff-role-permissions.ts",
+        "back-end/src/users/domain/errors/permission-denied.error.ts",
+        "back-end/src/users/infrastructure/auth/requires-permission.decorator.ts",
+        "back-end/src/users/infrastructure/auth/staff-permission.guard.ts"
+      ],
+      "tests": {
+        "unit": [
+          "back-end/src/users/domain/policies/staff-role-permissions.spec.ts",
+          "back-end/src/users/infrastructure/auth/staff-permission.guard.spec.ts"
+        ],
+        "e2e": [
+          "back-end/test/roles.e2e-spec.ts",
+          "back-end/test/cancel-and-delete-reservations.e2e-spec.ts"
+        ]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit", "CA-4": "unit", "CA-5": "unit", "CA-6": "unit",
+        "CA-7": "e2e", "CA-8": "e2e", "CA-9": "e2e", "CA-10": "e2e"
+      }
+    },
+    "events/list-events-with-availability": {
+      "file": "specs/events/list-events-with-availability.md",
+      "story": "HU-02",
+      "status": "implemented",
+      "endpoint": ["GET /events"],
+      "dependsOn": ["users/authorize-staff-action", "reservations/create-reservation"],
+      "adrs": ["0004", "0005"],
+      "code": [
+        "back-end/src/events/domain/entities/event.entity.ts",
+        "back-end/src/events/domain/entities/event-availability.ts",
+        "back-end/src/events/domain/ports/event.repository.ts",
+        "back-end/src/events/application/use-cases/list-events-with-availability.use-case.ts",
+        "back-end/src/events/infrastructure/controllers/events.controller.ts",
+        "back-end/src/events/infrastructure/dtos/event-availability-response.dto.ts",
+        "back-end/src/events/infrastructure/persistence/event.repository.impl.ts",
+        "back-end/src/events/infrastructure/persistence/event.mapper.ts"
+      ],
+      "tests": {
+        "unit": [
+          "back-end/src/events/domain/entities/event-availability.spec.ts",
+          "back-end/src/events/application/use-cases/list-events-with-availability.use-case.spec.ts"
+        ],
+        "e2e": ["back-end/test/events.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit", "CA-4": "unit", "CA-5": "unit", "CA-6": "unit",
+        "CA-7": "e2e", "CA-8": "e2e", "CA-9": "e2e", "CA-10": "e2e", "CA-11": "e2e"
+      }
+    },
+    "reservations/create-reservation": {
+      "file": "specs/reservations/create-reservation.md",
+      "story": "HU-03",
+      "status": "implemented",
+      "endpoint": ["POST /reservations"],
+      "dependsOn": ["users/authorize-staff-action"],
+      "adrs": ["0002", "0006", "0007", "0008", "0009"],
+      "code": [
+        "back-end/src/shared/infrastructure/database/migrations/1764400000000-CreateReservationsTable.ts",
+        "back-end/src/shared/domain/ports/clock.ts",
+        "back-end/src/shared/domain/ports/transaction-runner.ts",
+        "back-end/src/shared/infrastructure/database/transactional-entity-manager.ts",
+        "back-end/src/shared/infrastructure/database/typeorm-transaction-runner.ts",
+        "back-end/src/reservations/domain/entities/reservation.entity.ts",
+        "back-end/src/reservations/domain/errors/event-already-started.error.ts",
+        "back-end/src/reservations/domain/errors/event-fully-booked.error.ts",
+        "back-end/src/reservations/domain/errors/attendee-already-has-reservation.error.ts",
+        "back-end/src/reservations/domain/ports/reservation.repository.ts",
+        "back-end/src/reservations/application/use-cases/create-reservation.use-case.ts",
+        "back-end/src/reservations/infrastructure/controllers/reservations.controller.ts",
+        "back-end/src/reservations/infrastructure/dtos/create-reservation.dto.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation.repository.impl.ts"
+      ],
+      "tests": {
+        "unit": ["back-end/src/reservations/application/use-cases/create-reservation.use-case.spec.ts"],
+        "e2e": ["back-end/test/reservations.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit", "CA-4": "unit", "CA-5": "unit", "CA-6": "unit", "CA-7": "unit",
+        "CA-8": "e2e", "CA-9": "e2e", "CA-10": "e2e", "CA-11": "e2e", "CA-12": "e2e", "CA-13": "e2e"
+      }
+    },
+    "reservations/list-reservations": {
+      "file": "specs/reservations/list-reservations.md",
+      "story": "HU-04",
+      "status": "implemented",
+      "endpoint": ["GET /reservations"],
+      "dependsOn": ["reservations/create-reservation"],
+      "adrs": ["0004"],
+      "code": [
+        "back-end/src/reservations/application/use-cases/list-reservations.use-case.ts",
+        "back-end/src/reservations/infrastructure/dtos/list-reservations-query.dto.ts",
+        "back-end/src/reservations/infrastructure/dtos/reservation-response.dto.ts",
+        "back-end/src/reservations/infrastructure/controllers/reservations.controller.ts"
+      ],
+      "tests": {
+        "unit": ["back-end/src/reservations/application/use-cases/list-reservations.use-case.spec.ts"],
+        "e2e": ["back-end/test/reservations.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit",
+        "CA-4": "e2e", "CA-5": "e2e", "CA-6": "e2e", "CA-7": "e2e"
+      }
+    },
+    "reservations/cancel-reservation": {
+      "file": "specs/reservations/cancel-reservation.md",
+      "story": "HU-05",
+      "status": "implemented",
+      "endpoint": ["PATCH /reservations/:id/cancel"],
+      "dependsOn": ["reservations/create-reservation", "users/authorize-staff-action"],
+      "adrs": ["0005", "0008", "0009"],
+      "code": [
+        "back-end/src/reservations/domain/entities/reservation.entity.ts",
+        "back-end/src/reservations/domain/errors/reservation-not-found.error.ts",
+        "back-end/src/reservations/domain/ports/reservation.repository.ts",
+        "back-end/src/reservations/application/use-cases/cancel-reservation.use-case.ts",
+        "back-end/src/reservations/infrastructure/dtos/reservation-id-param.dto.ts",
+        "back-end/src/reservations/infrastructure/controllers/reservations.controller.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation.repository.impl.ts"
+      ],
+      "tests": {
+        "unit": [
+          "back-end/src/reservations/domain/entities/reservation.entity.spec.ts",
+          "back-end/src/reservations/application/use-cases/cancel-reservation.use-case.spec.ts"
+        ],
+        "e2e": ["back-end/test/cancel-and-delete-reservations.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit", "CA-4": "unit", "CA-5": "unit",
+        "CA-6": "e2e", "CA-7": "e2e", "CA-8": "e2e", "CA-9": "e2e", "CA-10": "e2e"
+      }
+    },
+    "reservations/delete-reservation": {
+      "file": "specs/reservations/delete-reservation.md",
+      "story": "HU-06",
+      "status": "implemented",
+      "endpoint": ["DELETE /reservations/:id"],
+      "dependsOn": ["reservations/create-reservation", "reservations/cancel-reservation", "users/authorize-staff-action"],
+      "adrs": ["0005", "0008", "0009"],
+      "code": [
+        "back-end/src/reservations/domain/ports/reservation.repository.ts",
+        "back-end/src/reservations/application/use-cases/delete-reservation.use-case.ts",
+        "back-end/src/reservations/infrastructure/controllers/reservations.controller.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation.repository.impl.ts"
+      ],
+      "tests": {
+        "unit": ["back-end/src/reservations/application/use-cases/delete-reservation.use-case.spec.ts"],
+        "e2e": ["back-end/test/cancel-and-delete-reservations.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit",
+        "CA-3": "e2e", "CA-4": "e2e", "CA-5": "e2e", "CA-6": "e2e"
+      }
+    },
+    "reservations/record-reservation-history": {
+      "file": "specs/reservations/record-reservation-history.md",
+      "story": "HU-07",
+      "status": "ready",
+      "endpoint": [],
+      "dependsOn": ["reservations/create-reservation", "reservations/cancel-reservation", "reservations/delete-reservation"],
+      "adrs": ["0008", "0010"],
+      "code": [
+        "back-end/src/shared/infrastructure/database/migrations/<timestamp>-CreateReservationHistoryTable.ts",
+        "back-end/src/reservations/domain/enums/reservation-action.enum.ts",
+        "back-end/src/reservations/domain/entities/reservation-history-entry.entity.ts",
+        "back-end/src/reservations/domain/ports/reservation-history.repository.ts",
+        "back-end/src/reservations/application/use-cases/create-reservation.use-case.ts",
+        "back-end/src/reservations/application/use-cases/cancel-reservation.use-case.ts",
+        "back-end/src/reservations/application/use-cases/delete-reservation.use-case.ts",
+        "back-end/src/reservations/infrastructure/controllers/reservations.controller.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation-history.data-entity.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation-history.mapper.ts",
+        "back-end/src/reservations/infrastructure/persistence/reservation-history.repository.impl.ts"
+      ],
+      "tests": {
+        "unit": [
+          "back-end/src/reservations/domain/entities/reservation-history-entry.entity.spec.ts",
+          "back-end/src/reservations/application/use-cases/create-reservation.use-case.spec.ts",
+          "back-end/src/reservations/application/use-cases/cancel-reservation.use-case.spec.ts",
+          "back-end/src/reservations/application/use-cases/delete-reservation.use-case.spec.ts"
+        ],
+        "e2e": ["back-end/test/reservations.e2e-spec.ts"]
+      },
+      "acceptance": {
+        "CA-1": "unit", "CA-2": "unit", "CA-3": "unit", "CA-4": "unit", "CA-5": "unit",
+        "CA-6": "unit", "CA-7": "unit", "CA-8": "unit", "CA-9": "unit",
+        "CA-10": "e2e", "CA-11": "e2e", "CA-12": "e2e", "CA-13": "e2e", "CA-14": "e2e", "CA-15": "e2e"
+      }
+    }
+  }
+}

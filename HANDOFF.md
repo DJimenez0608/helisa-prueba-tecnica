@@ -14,6 +14,11 @@ El detalle de cada feature está en [`specs/`](specs/README.md). Aquí van el es
 | HU-06 · Eliminar reserva | `DELETE /reservations/:id` | Implementada (back-end) | [delete-reservation.md](specs/reservations/delete-reservation.md) |
 | HU-07 · Historial | — (transversal a las tres acciones) | Spec lista, **sin implementar** | [record-reservation-history.md](specs/reservations/record-reservation-history.md) |
 
+## Documentación de apoyo
+
+- [`docs/adr/`](docs/adr/README.md): 10 ADR con las decisiones transversales (9 aceptadas y el [ADR-0010](docs/adr/0010-historial-en-tabla-propia-sin-fk.md) de HU-07, propuesto).
+- [`docs/traceability/`](docs/traceability/README.md): grafo historia → spec → código → tests → ADR, para que un agente sepa qué tests correr tras un cambio. `node docs/traceability/check-graph.mjs` lo valida y `--impact <archivo>` calcula el impacto. La trazabilidad es a nivel de archivo, no de test individual.
+
 ## Decisiones
 
 - **HU-03, idempotencia por (evento, correo).** Una solicitud repetida con el mismo evento, correo y nombre devuelve la reserva existente con `200` en lugar de crear otra. Limitación: si la reserva se cancela y después llega una repetición tardía, se crea una nueva; cubrirlo requeriría una `Idempotency-Key` guardada.
