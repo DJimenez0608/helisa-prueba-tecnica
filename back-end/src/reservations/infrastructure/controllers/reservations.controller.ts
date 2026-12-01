@@ -1,8 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Query,
   Res,
@@ -13,6 +17,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
@@ -24,10 +29,13 @@ import { ErrorResponseDto } from '../../../shared/infrastructure/http/error-resp
 import type { User } from '../../../users/domain/entities/user.entity.js';
 import { StaffPermission } from '../../../users/domain/enums/staff-permission.enum.js';
 import { RequiresPermission } from '../../../users/infrastructure/auth/requires-permission.decorator.js';
+import { CancelReservationUseCase } from '../../application/use-cases/cancel-reservation.use-case.js';
 import { CreateReservationUseCase } from '../../application/use-cases/create-reservation.use-case.js';
+import { DeleteReservationUseCase } from '../../application/use-cases/delete-reservation.use-case.js';
 import { ListReservationsUseCase } from '../../application/use-cases/list-reservations.use-case.js';
 import { CreateReservationDto } from '../dtos/create-reservation.dto.js';
 import { ListReservationsQueryDto } from '../dtos/list-reservations-query.dto.js';
+import { ReservationIdParamDto } from '../dtos/reservation-id-param.dto.js';
 import { ReservationResponseDto } from '../dtos/reservation-response.dto.js';
 
 @ApiTags('Reservas')
@@ -41,6 +49,8 @@ export class ReservationsController {
   constructor(
     private readonly createReservationUseCase: CreateReservationUseCase,
     private readonly listReservationsUseCase: ListReservationsUseCase,
+    private readonly cancelReservationUseCase: CancelReservationUseCase,
+    private readonly deleteReservationUseCase: DeleteReservationUseCase,
   ) {}
 
   @Get()
@@ -107,5 +117,47 @@ export class ReservationsController {
       });
     response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return ReservationResponseDto.fromReservation(reservation);
+  }
+
+  @Patch(':id/cancel')
+  @RequiresPermission(StaffPermission.CANCEL_RESERVATION)
+  @ApiOkResponse({
+    type: ReservationResponseDto,
+    description:
+      'Reserva cancelada. Si ya estaba cancelada, se devuelve sin cambios.',
+  })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'El id no es un UUID.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'La reserva no existe.',
+  })
+  async cancelReservation(
+    @Param() params: ReservationIdParamDto,
+  ): Promise<ReservationResponseDto> {
+    const reservation = await this.cancelReservationUseCase.execute({
+      reservationId: params.id,
+    });
+    return ReservationResponseDto.fromReservation(reservation);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequiresPermission(StaffPermission.DELETE_RESERVATION)
+  @ApiNoContentResponse({ description: 'Reserva eliminada definitivamente.' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'El id no es un UUID.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'La reserva no existe o ya fue eliminada.',
+  })
+  async deleteReservation(
+    @Param() params: ReservationIdParamDto,
+  ): Promise<void> {
+    await this.deleteReservationUseCase.execute({ reservationId: params.id });
   }
 }

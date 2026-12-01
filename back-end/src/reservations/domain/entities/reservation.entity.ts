@@ -1,5 +1,5 @@
 import type { Email } from '../../../users/domain/value-objects/email.js';
-import type { ReservationStatus } from '../enums/reservation-status.enum.js';
+import { ReservationStatus } from '../enums/reservation-status.enum.js';
 
 export interface ReservationProps {
   id: string;
@@ -32,6 +32,30 @@ export class Reservation {
     this.createdByUserId = props.createdByUserId;
     this.createdAt = props.createdAt;
     this.cancelledAt = props.cancelledAt;
+  }
+
+  isActive(): boolean {
+    return this.status === ReservationStatus.ACTIVE;
+  }
+
+  /**
+   * Devuelve la reserva cancelada en `moment`. Si ya estaba cancelada se
+   * devuelve igual, con su fecha de cancelación original.
+   */
+  cancel(moment: Date): Reservation {
+    if (!this.isActive()) {
+      return this;
+    }
+    return new Reservation({
+      id: this.id,
+      eventId: this.eventId,
+      attendeeName: this.attendeeName,
+      attendeeEmail: this.attendeeEmail,
+      status: ReservationStatus.CANCELLED,
+      createdByUserId: this.createdByUserId,
+      createdAt: this.createdAt,
+      cancelledAt: moment,
+    });
   }
 
   /** Compara nombres sin distinguir mayúsculas ni espacios alrededor. */

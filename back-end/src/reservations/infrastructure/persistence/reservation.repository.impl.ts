@@ -83,4 +83,23 @@ export class ReservationRepositoryImpl extends ReservationRepository {
       throw error;
     }
   }
+
+  async findByIdLockingIt(id: string): Promise<Reservation | null> {
+    const row = await this.reservations().findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    return row ? toReservationDomainEntity(row) : null;
+  }
+
+  async saveCancellation(reservation: Reservation): Promise<void> {
+    await this.reservations().update(
+      { id: reservation.id },
+      { status: reservation.status, cancelledAt: reservation.cancelledAt },
+    );
+  }
+
+  async deleteById(id: string): Promise<void> {
+    await this.reservations().delete({ id });
+  }
 }
