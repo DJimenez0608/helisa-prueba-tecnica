@@ -1,7 +1,7 @@
 # Listar eventos con su disponibilidad
 
 - **Historia:** HU-02 · Consultar disponibilidad de los eventos
-- **Estado:** Lista
+- **Estado:** Implementada
 - **Endpoint:** `GET /events`
 - **Permiso requerido:** `VIEW_EVENTS` (ADMIN, MANAGER y VIEWER). Ver [authorize-staff-action.md](../users/authorize-staff-action.md).
 - **Depende de:** [assign-staff-roles.md](../users/assign-staff-roles.md), [authorize-staff-action.md](../users/authorize-staff-action.md) y la tabla `reservations` (spec `reservations/create-reservation.md`, pendiente).

@@ -117,4 +117,12 @@ describe('Staff roles (e2e)', () => {
     )) as { count: number }[];
     expect(countAfter).toBe(countBefore);
   });
+
+  it('answers 401, not 403, when there is no token', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/events')
+      .expect(401);
+
+    expect(response.body).toMatchObject({ code: 'MISSING_CREDENTIALS' });
+  });
 });
