@@ -188,6 +188,34 @@ p {
   font-size: 0.875rem;
 }
 
+/* Avisos */
+
+.notice {
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.875rem;
+  margin-bottom: 14px;
+}
+
+.notice--info {
+  color: var(--text-strong);
+  background: var(--muted-bg);
+}
+
+.notice--success {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.notice--error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* Botones */
 
 .button {
