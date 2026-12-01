@@ -197,6 +197,10 @@ p {
   margin-bottom: 14px;
 }
 
+.form .notice {
+  margin-bottom: 0;
+}
+
 .notice--info {
   color: var(--text-strong);
   background: var(--muted-bg);

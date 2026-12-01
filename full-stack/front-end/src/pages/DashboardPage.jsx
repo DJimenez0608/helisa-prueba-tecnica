@@ -1,4 +1,5 @@
 import { fetchEventsWithAvailability } from '../api/events-api.js'
+import { createReservation } from '../api/reservations-api.js'
 import { useAuth } from '../auth/auth-context.js'
 import { hasPermission, Permission, ROLE_LABELS } from '../auth/permissions.js'
 import { EventList } from '../components/EventList.jsx'
@@ -13,8 +14,13 @@ export function DashboardPage() {
   const { user, signOut } = useAuth()
   const events = useApiResource(fetchEventsWithAvailability)
 
-  const createReservation = (reservation) => {
-    console.info('Pendiente: crear la reserva en la API', reservation)
+  // Se recargan los eventos también si falla: un 409 por cupo lleno significa que la disponibilidad cambió.
+  const submitReservation = async (newReservation) => {
+    try {
+      return await createReservation(newReservation)
+    } finally {
+      events.reload()
+    }
   }
 
   const cancelReservation = (reservationId) => {
@@ -54,7 +60,7 @@ export function DashboardPage() {
         <section className="card">
           <h2>Nueva reserva</h2>
           {hasPermission(user, Permission.CREATE_RESERVATION) ? (
-            <ReservationForm events={events.data ?? []} onSubmit={createReservation} />
+            <ReservationForm events={events.data ?? []} onSubmit={submitReservation} />
           ) : (
             <p className="notice notice--info">
               Tu rol solo permite consultar eventos y reservas.
