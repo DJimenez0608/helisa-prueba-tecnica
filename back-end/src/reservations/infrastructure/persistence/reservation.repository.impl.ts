@@ -11,6 +11,7 @@ import { ReservationStatus } from '../../domain/enums/reservation-status.enum.js
 import { AttendeeAlreadyHasReservationError } from '../../domain/errors/attendee-already-has-reservation.error.js';
 import {
   NewReservationData,
+  ReservationListFilter,
   ReservationRepository,
 } from '../../domain/ports/reservation.repository.js';
 import { ReservationDataEntity } from './reservation.data-entity.js';
@@ -28,6 +29,16 @@ export class ReservationRepositoryImpl extends ReservationRepository {
     return this.transactionalEntityManager
       .current()
       .getRepository(ReservationDataEntity);
+  }
+
+  async findAllNewestFirst(
+    filter: ReservationListFilter,
+  ): Promise<Reservation[]> {
+    const rows = await this.reservations().find({
+      where: filter.eventId ? { eventId: filter.eventId } : {},
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+    return rows.map(toReservationDomainEntity);
   }
 
   async findActiveByEventAndAttendeeEmail(

@@ -8,7 +8,16 @@ export interface NewReservationData {
   createdByUserId: string;
 }
 
+export interface ReservationListFilter {
+  eventId?: string;
+}
+
 export abstract class ReservationRepository {
+  /** Vigentes y canceladas, de la más reciente a la más antigua. */
+  abstract findAllNewestFirst(
+    filter: ReservationListFilter,
+  ): Promise<Reservation[]>;
+
   abstract findActiveByEventAndAttendeeEmail(
     eventId: string,
     attendeeEmail: Email,

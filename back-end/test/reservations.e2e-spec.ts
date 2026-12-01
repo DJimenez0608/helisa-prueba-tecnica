@@ -180,4 +180,76 @@ describe('Create reservation (e2e)', () => {
       .send({})
       .expect(401);
   });
+
+  describe('GET /reservations', () => {
+    function getReservations(token: string, query: Record<string, string>) {
+      return request(app.getHttpServer())
+        .get('/reservations')
+        .query(query)
+        .set('Authorization', `Bearer ${token}`);
+    }
+
+    it('lists active and cancelled reservations of the event, newest first', async () => {
+      const eventId = await insertEvent({ startsIn: '7 days', capacity: 10 });
+      const otherEventId = await insertEvent({
+        startsIn: '7 days',
+        capacity: 10,
+      });
+      const older = await postReservation({
+        eventId,
+        attendeeName: 'Primera Persona',
+        attendeeEmail: 'primera@correo.com',
+      }).expect(201);
+      const newer = await postReservation({
+        eventId,
+        attendeeName: 'Segunda Persona',
+        attendeeEmail: 'segunda@correo.com',
+      }).expect(201);
+      await postReservation({
+        eventId: otherEventId,
+        attendeeName: 'De Otro Evento',
+        attendeeEmail: 'otro@correo.com',
+      }).expect(201);
+      await dataSource.query(
+        `UPDATE "reservations" SET "status" = 'CANCELLED', "cancelled_at" = now() WHERE "id" = $1`,
+        [older.body.id],
+      );
+
+      const response = await getReservations(accessToken, { eventId }).expect(
+        200,
+      );
+
+      expect(
+        (response.body as { id: string; status: string }[]).map(
+          ({ id, status }) => ({ id, status }),
+        ),
+      ).toEqual([
+        { id: newer.body.id, status: 'ACTIVE' },
+        { id: older.body.id, status: 'CANCELLED' },
+      ]);
+    });
+
+    it('lets a VIEWER see the reservations', async () => {
+      const viewerLogin = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: 'viewer@helisa.com', password: 'Prueba123*' })
+        .expect(200);
+
+      await getReservations(viewerLogin.body.accessToken as string, {}).expect(
+        200,
+      );
+    });
+
+    it('rejects an eventId that is not a UUID', async () => {
+      const response = await getReservations(accessToken, {
+        eventId: 'no-es-un-uuid',
+      }).expect(400);
+
+      expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    });
+
+    it('requires authentication', async () => {
+      await request(app.getHttpServer()).get('/reservations').expect(401);
+    });
+  });
 });

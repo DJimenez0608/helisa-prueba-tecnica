@@ -1,4 +1,12 @@
-import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import {
   ApiBadRequestResponse,
@@ -17,7 +25,9 @@ import type { User } from '../../../users/domain/entities/user.entity.js';
 import { StaffPermission } from '../../../users/domain/enums/staff-permission.enum.js';
 import { RequiresPermission } from '../../../users/infrastructure/auth/requires-permission.decorator.js';
 import { CreateReservationUseCase } from '../../application/use-cases/create-reservation.use-case.js';
+import { ListReservationsUseCase } from '../../application/use-cases/list-reservations.use-case.js';
 import { CreateReservationDto } from '../dtos/create-reservation.dto.js';
+import { ListReservationsQueryDto } from '../dtos/list-reservations-query.dto.js';
 import { ReservationResponseDto } from '../dtos/reservation-response.dto.js';
 
 @ApiTags('Reservas')
@@ -30,7 +40,30 @@ import { ReservationResponseDto } from '../dtos/reservation-response.dto.js';
 export class ReservationsController {
   constructor(
     private readonly createReservationUseCase: CreateReservationUseCase,
+    private readonly listReservationsUseCase: ListReservationsUseCase,
   ) {}
+
+  @Get()
+  @RequiresPermission(StaffPermission.VIEW_RESERVATIONS)
+  @ApiOkResponse({
+    type: [ReservationResponseDto],
+    description:
+      'Reservas vigentes y canceladas, de la más reciente a la más antigua.',
+  })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'Filtro inválido.',
+  })
+  async listReservations(
+    @Query() query: ListReservationsQueryDto,
+  ): Promise<ReservationResponseDto[]> {
+    const reservations = await this.listReservationsUseCase.execute({
+      eventId: query.eventId,
+    });
+    return reservations.map((reservation) =>
+      ReservationResponseDto.fromReservation(reservation),
+    );
+  }
 
   @Post()
   @RequiresPermission(StaffPermission.CREATE_RESERVATION)
