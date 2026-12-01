@@ -7,6 +7,8 @@ import {
   buildPostgresOptions,
   readDatabaseSettingsFromEnv,
 } from './shared/infrastructure/database/typeorm-options.js';
+import { EventsModule } from './events/infrastructure/events.module.js';
+import { ReservationsModule } from './reservations/infrastructure/reservations.module.js';
 import { GlobalExceptionFilter } from './shared/infrastructure/http/global-exception.filter.js';
 import { SharedInfrastructureModule } from './shared/infrastructure/shared-infrastructure.module.js';
 import { UsersModule } from './users/infrastructure/users.module.js';
@@ -33,6 +35,8 @@ import { UsersModule } from './users/infrastructure/users.module.js';
     }),
     SharedInfrastructureModule,
     UsersModule,
+    EventsModule,
+    ReservationsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
