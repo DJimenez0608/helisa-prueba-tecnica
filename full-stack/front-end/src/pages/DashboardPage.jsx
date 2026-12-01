@@ -1,5 +1,6 @@
+import { useCallback, useMemo, useState } from 'react'
 import { fetchEventsWithAvailability } from '../api/events-api.js'
-import { createReservation } from '../api/reservations-api.js'
+import { createReservation, fetchReservations } from '../api/reservations-api.js'
 import { useAuth } from '../auth/auth-context.js'
 import { hasPermission, Permission, ROLE_LABELS } from '../auth/permissions.js'
 import { EventList } from '../components/EventList.jsx'
@@ -7,28 +8,34 @@ import { LoadErrorNotice } from '../components/LoadErrorNotice.jsx'
 import { ReservationForm } from '../components/ReservationForm.jsx'
 import { ReservationsTable } from '../components/ReservationsTable.jsx'
 import { useApiResource } from '../hooks/use-api-resource.js'
-import { sampleReservations } from '../mocks/sample-data.js'
+
+const ALL_EVENTS = ''
 
 /** Pantalla principal: eventos con su disponibilidad, nueva reserva y reservas. */
 export function DashboardPage() {
   const { user, signOut } = useAuth()
   const events = useApiResource(fetchEventsWithAvailability)
 
-  // Se recargan los eventos también si falla: un 409 por cupo lleno significa que la disponibilidad cambió.
+  const [eventIdFilter, setEventIdFilter] = useState(ALL_EVENTS)
+  const fetchFilteredReservations = useCallback(
+    () => fetchReservations({ eventId: eventIdFilter || undefined }),
+    [eventIdFilter],
+  )
+  const reservations = useApiResource(fetchFilteredReservations)
+
+  const eventNamesById = useMemo(
+    () => new Map((events.data ?? []).map((event) => [event.id, event.name])),
+    [events.data],
+  )
+
+  // Se recarga también si falla: un 409 por cupo lleno significa que la disponibilidad cambió.
   const submitReservation = async (newReservation) => {
     try {
       return await createReservation(newReservation)
     } finally {
       events.reload()
+      reservations.reload()
     }
-  }
-
-  const cancelReservation = (reservationId) => {
-    console.info('Pendiente: cancelar la reserva en la API', reservationId)
-  }
-
-  const deleteReservation = (reservationId) => {
-    console.info('Pendiente: eliminar la reserva en la API', reservationId)
   }
 
   return (
@@ -69,12 +76,36 @@ export function DashboardPage() {
         </section>
 
         <section className="card dashboard__full-width">
-          <h2>Reservas</h2>
-          <ReservationsTable
-            reservations={sampleReservations}
-            onCancel={cancelReservation}
-            onDelete={deleteReservation}
-          />
+          <div className="section-header">
+            <h2>Reservas</h2>
+            <label className="form__field form__field--inline">
+              Evento
+              <select
+                value={eventIdFilter}
+                onChange={(changeEvent) => setEventIdFilter(changeEvent.target.value)}
+              >
+                <option value={ALL_EVENTS}>Todos los eventos</option>
+                {(events.data ?? []).map((event) => (
+                  <option key={event.id} value={event.id}>
+                    {event.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {reservations.error && (
+            <LoadErrorNotice error={reservations.error} onRetry={reservations.reload} />
+          )}
+          {reservations.isLoading ? (
+            <p className="empty-state">Cargando reservas…</p>
+          ) : (
+            reservations.data && (
+              <ReservationsTable
+                reservations={reservations.data}
+                eventNamesById={eventNamesById}
+              />
+            )
+          )}
         </section>
       </main>
     </>

@@ -8,6 +8,17 @@ import { httpClient } from './http-client.js'
  */
 
 /**
+ * Reservas vigentes y canceladas, de la más reciente a la más antigua (HU-04).
+ *
+ * @param {{ eventId?: string }} filter Sin `eventId`, devuelve las de todos los eventos.
+ * @returns {Promise<Reservation[]>}
+ */
+export function fetchReservations({ eventId } = {}) {
+  const query = eventId ? `?${new URLSearchParams({ eventId })}` : ''
+  return httpClient.get(`/reservations${query}`)
+}
+
+/**
  * Registra una reserva (HU-03). El back-end responde `201` si la creó y `200`
  * si la solicitud repetía una reserva vigente con los mismos datos.
  *
