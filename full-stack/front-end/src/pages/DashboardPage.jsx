@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/auth-context.js'
+import { hasPermission, Permission, ROLE_LABELS } from '../auth/permissions.js'
 import { EventList } from '../components/EventList.jsx'
 import { ReservationForm } from '../components/ReservationForm.jsx'
 import { ReservationsTable } from '../components/ReservationsTable.jsx'
@@ -29,6 +30,9 @@ export function DashboardPage() {
         <h1>Reservas de eventos</h1>
         <div className="app-header__session">
           <span>{user.fullName}</span>
+          <span className="badge badge--muted" title={user.role}>
+            {ROLE_LABELS[user.role] ?? user.role}
+          </span>
           <button type="button" className="button button--secondary" onClick={signOut}>
             Cerrar sesión
           </button>
@@ -43,7 +47,13 @@ export function DashboardPage() {
 
         <section className="card">
           <h2>Nueva reserva</h2>
-          <ReservationForm events={sampleEvents} onSubmit={createReservation} />
+          {hasPermission(user, Permission.CREATE_RESERVATION) ? (
+            <ReservationForm events={sampleEvents} onSubmit={createReservation} />
+          ) : (
+            <p className="notice notice--info">
+              Tu rol solo permite consultar eventos y reservas.
+            </p>
+          )}
         </section>
 
         <section className="card dashboard__full-width">
