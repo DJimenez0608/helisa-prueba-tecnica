@@ -8,6 +8,7 @@ import {
   readDatabaseSettingsFromEnv,
 } from './shared/infrastructure/database/typeorm-options.js';
 import { GlobalExceptionFilter } from './shared/infrastructure/http/global-exception.filter.js';
+import { SharedInfrastructureModule } from './shared/infrastructure/shared-infrastructure.module.js';
 import { UsersModule } from './users/infrastructure/users.module.js';
 
 @Module({
@@ -30,6 +31,7 @@ import { UsersModule } from './users/infrastructure/users.module.js';
         refreshToken: false,
       }),
     }),
+    SharedInfrastructureModule,
     UsersModule,
   ],
   providers: [
