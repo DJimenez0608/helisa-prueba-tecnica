@@ -1,7 +1,7 @@
 # Autorizar una acción según el rol
 
 - **Historia:** HU-01 · Roles del personal
-- **Estado:** Lista
+- **Estado:** Implementada
 - **Endpoint:** ninguno propio. Es una capacidad transversal que usan los endpoints de `events` y `reservations`.
 - **Permiso requerido:** no aplica
 - **Depende de:** [assign-staff-roles.md](assign-staff-roles.md)

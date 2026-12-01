@@ -1,7 +1,7 @@
 # Asignar un rol a cada miembro del personal
 
 - **Historia:** HU-01 · Roles del personal
-- **Estado:** Lista
+- **Estado:** Implementada
 - **Endpoint:** ninguno nuevo. Modifica `POST /auth/register` y `GET /auth/me`.
 - **Permiso requerido:** no aplica
 - **Depende de:** —
